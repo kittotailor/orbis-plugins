@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "name": "Kitto 的日语书架",
+  "description": "日语阅读与听力。收录青空文庫选读和两档公开播客。个人维护，按需安装。",
+  "plugins": [
+    {
+      "id": "local.kitto.aozora",
+      "name": "青空文庫 · 日语选读",
+      "mediaType": "novel",
+      "version": "1.0.0",
+      "apiVersion": "0.1",
+      "author": "Kitto · 个人日语学习",
+      "description": "日文书目可离线检索，含 9,750 条「新字新仮名」单人著作，按需从青空文庫加载原文。搜「选读」看中文导读。原有注音可开关。书目经筛选与重排，来源为青空文庫（CC BY 4.0）。非官方。",
+      "license": "UNLICENSED",
+      "languages": [
+        "ja",
+        "zh-CN"
+      ],
+      "permissions": {
+        "network": {
+          "origins": [
+            "https://www.aozora.gr.jp"
+          ]
+        }
+      },
+      "download": {
+        "url": "dist/local.kitto.aozora.zip",
+        "sha256": "819bb5df5492055c5a33ea946a36db6fdade31a7239264dd8ae47cb6a30f4cc4",
+        "size": 730459
+      },
+      "updatedAt": "2026-12-31T15:05:10.626Z"
+    },
+    {
+      "id": "local.kitto.nihongo",
+      "name": "日语听力 · 播客选听",
+      "mediaType": "audio",
+      "version": "1.0.0",
+      "apiVersion": "0.1",
+      "author": "Kitto · 个人日语学习",
+      "description": "Nihongo con Teppei 初级、SAKURA TIPS 的公开播客。搜「日语」查看全部，按主题选听或浏览两档节目的 RSS 目录。非官方。",
+      "license": "UNLICENSED",
+      "languages": [
+        "ja",
+        "zh-CN"
+      ],
+      "permissions": {
+        "network": {
+          "origins": [
+            "https://nihongoconteppei.com",
+            "https://media.blubrry.com",
+            "https://anchor.fm",
+            "https://d3ctxlq1ktw2nl.cloudfront.net"
+          ]
+        }
+      },
+      "download": {
+        "url": "dist/local.kitto.nihongo.zip",
+        "sha256": "72f37ec2b56941cd8bbebd8f9c0eb83d62cce44e470b7a59d20f9172a0317ae9",
+        "size": 8331
+      },
+      "updatedAt": "2026-12-31T15:05:10.626Z"
+    }
+  ],
+  "updatedAt": "2026-12-31T15:05:10.626Z"
+}

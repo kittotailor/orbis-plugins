@@ -1,0 +1,27 @@
+{
+  "id": "local.kitto.aozora",
+  "name": "青空文庫 · 日语选读",
+  "version": "1.0.0",
+  "apiVersion": "0.1",
+  "mediaType": "novel",
+  "entry": "index.js",
+  "languages": [
+    "ja",
+    "zh-CN"
+  ],
+  "author": "Kitto · 个人日语学习",
+  "license": "UNLICENSED",
+  "description": "日文书目可离线检索，含 9,750 条「新字新仮名」单人著作，按需从青空文庫加载原文。搜「选读」看中文导读。原有注音可开关。书目经筛选与重排，来源为青空文庫（CC BY 4.0）。非官方。",
+  "features": [
+    "browse",
+    "filters",
+    "authorSearch"
+  ],
+  "permissions": {
+    "network": {
+      "origins": [
+        "https://www.aozora.gr.jp"
+      ]
+    }
+  }
+}
