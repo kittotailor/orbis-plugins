@@ -101,8 +101,10 @@ test('拷贝漫画 · 作品链接、更新日期、原站阅读入口与作品�
   const url = 'https://www.mangacopy.com/comic/test';
   let count = 0;
   const run = await make('mangacopy', async request => {
-    assert.equal(request.url, url);
     count++;
+    if (request.url === url + '/chapter/id-1') return {status: 200, body:
+      '<ul class="comicContent-list comic-size-2"></ul><div class="comicContainerAds"><img src="https://s3.mangafunb.fun/static/ads/a.jpg"></div>'};
+    assert.equal(request.url, url);
     return {status: 200, body: '<h6>示例</h6><span>最後更新：</span><span>2026-01-01</span>' +
       '<a href="/comic/other/chapter/foo">无关</a><a href="/comic/test/chapter/id-1">開始閱讀</a>'};
   });
@@ -114,8 +116,41 @@ test('拷贝漫画 · 作品链接、更新日期、原站阅读入口与作品�
   assert.equal(chapters.items.length, 1);
   assert.equal(chapters.items[0].id, 'test:id-1');
   await assert.rejects(run('read', {itemId, chapterId: 'test:id-1'}),
-    {code: 'ACCESS_DENIED', verifyUrl: url + '/chapter/id-1'});
+    e => e.code === 'UNSUPPORTED_MEDIA' && !e.verifyUrl && e.message.includes(url + '/chapter/id-1'));
+  assert.ok((await run('detail', {itemId})).description.includes(url + '/chapter/id-1'));
   await assert.rejects(run('read', {itemId, chapterId: 'other:foo'}), {code: 'NOT_FOUND'});
   await assert.rejects(run('detail', {itemId: '../abc'}), {code: 'BAD_INPUT'});
-  assert.equal(count, 1);
+  assert.equal(count, 2);
+});
+
+async function readFixture(body, status = 200) {
+  const itemId = 'demo', chapterId = 'demo:one';
+  const run = await make('mangacopy', async ({url}) => {
+    if (url === 'https://www.mangacopy.com/comic/demo') return {status: 200, body:
+      '<h6>样例</h6><a href="/comic/demo/chapter/one">开始阅读</a>'};
+    assert.equal(url, 'https://www.mangacopy.com/comic/demo/chapter/one');
+    return {status, body};
+  });
+  return run('read', {itemId, chapterId});
+}
+
+test('拷贝漫画 · 静态正文按原顺序返回，忽略广告、封面和加载图', async () => {
+  const result = await readFixture(
+    '<img src="/other.jpg"><ul class="comicContent-list">' +
+    '<li><img src="/static/ads/x.jpg"></li><li><img src="/x/cover/a.jpg"></li>' +
+    '<li><img data-src="//st.mangafunb.fun/d/demo/02.jpg" src="/loading.jpg"></li>' +
+    '<li><img src="/demo/01.webp"></li></ul>');
+  assert.equal(result.kind, 'manga');
+  assert.deepEqual(result.pages.map(p => p.url), [
+    'https://st.mangafunb.fun/d/demo/02.jpg', 'https://www.mangacopy.com/demo/01.webp'
+  ]);
+  assert.equal(result.pages[0].headers.Referer, 'https://www.mangacopy.com/comic/demo/chapter/one');
+});
+
+test('拷贝漫画 · 拒绝混入外域、缺少正文区和原站限制分别报告', async () => {
+  await assert.rejects(readFixture('<ul class="comicContent-list"><li><img src="/ok.jpg">' +
+    '<img src="https://st.mangafunb.fun.example.org/r.jpg"></li></ul>'), {code:'UNSUPPORTED_MEDIA'});
+  await assert.rejects(readFixture('<html><img src="/ads/banner.jpg"></html>'), {code:'PARSE_ERROR'});
+  await assert.rejects(readFixture('', 210), {code:'ACCESS_DENIED'});
+  await assert.rejects(readFixture('', 429), {code:'RATE_LIMITED'});
 });

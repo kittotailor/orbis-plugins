@@ -1,7 +1,7 @@
 {
   "id": "local.kitto.mangacopy",
   "name": "拷贝漫画 · 原站阅读",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": "0.1",
   "mediaType": "manga",
   "entry": "index.js",
@@ -11,7 +11,7 @@
   ],
   "author": "Kitto",
   "license": "UNLICENSED",
-  "description": "MangaCopy 非官方目录。浏览最新或热门漫画，按连载状态筛选，可搜索作品、查看封面和简介。目录只列原站公开的阅读入口，正文需在原站网页阅读，不支持 Orbis 原生翻页。",
+  "description": "MangaCopy 非官方目录。浏览最新或热门漫画，按连载状态筛选，可搜索作品、查看封面和简介。目录仅列原站公开入口。原生阅读仅适用于网页直接提供图片的章节。《棋魂》等动态章节请在浏览器打开简介里的链接。",
   "features": [
     "browse",
     "filters"

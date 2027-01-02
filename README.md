@@ -27,7 +27,11 @@ https://raw.githubusercontent.com/kittotailor/orbis-plugins/main/index.json
 
 如 1.0.0 在来源检测时提示「找不到原站的发现列表」，请刷新订阅并更新到 1.0.1 或更高版本，再复测来源。新版修复了移动设备上发现页和详情页跳转导致的解析错误，无需增加域名权限。
 
-漫画详情中列有作品网址，例如 [棋魂](https://www.mangacopy.com/comic/qihun)。在浏览器打开网址可选章阅读。插件目录仅列出作品页公开的阅读入口，不包含完整章节表。点开入口时，Orbis 原生阅读器会收到 `ACCESS_DENIED` 和原站章节地址。如果客户端没有显示可打开的链接，请使用简介里的作品网址。插件不支持在 Orbis 内直接翻页、离线下载或同步原站进度。
+从 1.0.2 起，作品简介开头列出浏览器阅读链接和原站选章网址。点开插件目录中的入口时，插件会请求该章，只读取正文区直接列出的图片。目录仅含作品页公开的阅读入口，不代表完整章节表。
+
+《棋魂》第 1 卷等章节的原始网页没有列出正文图片，需要浏览器运行网站脚本。遇到“本章需要网页加载图片”时，请在 Chrome 打开简介里的链接，例如 [《棋魂》第 1 卷](https://www.mangacopy.com/comic/qihun/chapter/f863c0fe-e803-11ec-ac0e-024352452ce0)。插件不会弹出网页验证，也无需放宽域名权限。浏览器阅读进度不会同步至 Orbis。
+
+离线测试用模拟页面验证直接列出图片的情况。尚未确认有实际章节能在 Orbis 内翻页。
 
 青空文庫访问 `www.aozora.gr.jp`。拷贝漫画访问 `www.mangacopy.com`，封面使用 `*.mangafunb.fun` 下的分区图床。插件不要求账号、Cookie 或 API 密钥。仓库只存放代码、书目、测试和安装包，不存放作品正文或漫画图片。
 
@@ -39,12 +43,13 @@ https://raw.githubusercontent.com/kittotailor/orbis-plugins/main/index.json
 npm run build
 npm test
 npm run smoke:books
+npm run smoke:manga:catalog
 npm run smoke:manga
 ```
 
 - `npm run build` 从 plugins 下各子目录生成 index.json 与 dist 安装包。构建后自动校验 ZIP 的大小、SHA-256 和清单。下载路径固定为 `dist/<插件 ID>.zip`，不受 MARKET_BASE_URL 或 CF_PAGES_URL 环境变量影响。
 - `npm test` 执行离线功能测试，用源码重新打包比对 ZIP，再核对索引、清单、校验值与大小。若删除插件，需同步移除对应的旧 ZIP。
-- `smoke:books` 用官方 SDK 验证青空文庫正文。`smoke:manga` 用 SDK 测试宿主验证发现列表、搜索、详情和封面，再检查原站章节网页标题。该测试不验证漫画图片。官方全流程测试 `node scripts/smoke.mjs plugins/mangacopy --query=棋魂` 的原生 read 步骤会返回访问受限。
+- smoke:books 验证青空文庫正文。smoke:manga:catalog 只检查漫画发现页、搜索、详情、封面和网页链接。smoke:manga 用官方 SDK 调用 read 并探测首张漫画图片。若原站仅提供动态网页，这项测试将失败，目录通过不能算作原生阅读通过。
 - 发布后运行 `npm run verify:remote -- kittotailor/orbis-plugins` 检查 main 分支的 GitHub Raw 匿名下载。检查基于当前本地构建，支持相对路径和指向同仓库的绝对 Raw 路径。
 - 更新一个插件时，保留插件 ID，提升相应 manifest.json 中的 version，重新构建、测试，再将源码、索引与对应 ZIP 一起提交。订阅端刷新后按提示更新。仅刷新来源内容通常无需提升插件版本。
 

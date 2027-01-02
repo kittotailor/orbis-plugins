@@ -1,4 +1,4 @@
-// Public catalogue only. The reader stays on MangaCopy.
+// Catalogue and server-rendered chapter images. Never run scripts from the site.
 export default function createPlugin(host) {
   const base = 'https://www.mangacopy.com';
   const validId = id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,200}$/.test(id);
@@ -101,12 +101,14 @@ export default function createPlugin(host) {
     const status = html.match(/>(已完結|已完结|連載中|连载中)</)?.[1];
     if (status) book.isComplete = status.startsWith('已');
     const intro = clean(html.match(/<p class="intro"[^>]*>([\s\S]*?)<\/p>/i)?.[1]);
-    book.description = ['在原站选择章节和阅读。作品地址', url, '', intro.slice(0, 5000)].join('\n');
     const entries = new Map();
     for (const m of html.matchAll(/<a\s+href="\/comic\/([\w-]+)\/chapter\/([\w-]+)"[^>]*>([^<]*)<\/a>/gi)) {
       if (m[1] !== id || !validId(m[2])) continue;
       entries.set(m[2], {id: id + ':' + m[2], title: (clean(m[3]) || '开始阅读') + ' · 原站网页'});
     }
+    const first = entries.keys().next().value;
+    const guide = first ? ['浏览器阅读', url + '/chapter/' + first] : [];
+    book.description = [...guide, '原站选章', url, '', intro.slice(0, 5000)].join('\n');
     recent = {book, entries: [...entries.values()], expires: Date.now() + 60000};
     return recent;
   }
@@ -128,7 +130,27 @@ export default function createPlugin(host) {
       const {book, entries} = await details(itemId);
       if (!entries.some(c => c.id === chapterId)) throw host.error('NOT_FOUND', '请刷新作品目录。');
       const url = book.url + '/chapter/' + chapterId.split(':')[1];
-      throw host.error('ACCESS_DENIED', '正文仅限原站网页阅读。请打开原站，或在浏览器访问 ' + url, {verifyUrl: url});
+      const html = await get(url);
+      const reader = await host.html.first(html, 'ul.comicContent-list');
+      if (!reader) throw bad('未识别到原站章节区。请在浏览器查看 ' + url);
+      // Only consider the reader itself. The rest of the page includes banners.
+      const images = await host.html.select(reader.html, 'li img');
+      const pages = [];
+      for (const {attrs} of images) {
+        const src = (attrs['data-src'] || attrs['data-original'] || attrs.src || '').trim();
+        if (!src || /^(?:data:|about:)/i.test(src)) continue;
+        const address = src.startsWith('//') ? 'https:' + src :
+          src.startsWith('/') ? base + src : src;
+        if (/\/(?:static|ads|cover|recommend)\/|\/(?:placeholder|loading)\./i.test(address)) continue;
+        if (!/^https:\/\/(?:www\.mangacopy\.com|[a-z0-9-]+\.mangafunb\.fun)\/[^\s\\?#]+\.(?:jpe?g|png|webp|avif)(?:\?[^\s\\#]*)?$/i.test(address)) {
+          throw host.error('UNSUPPORTED_MEDIA', '漫画页使用了未支持的图片地址，请在浏览器阅读 ' + url);
+        }
+        pages.push({url: address, headers: {Referer: url}});
+      }
+      if (!pages.length) {
+        throw host.error('UNSUPPORTED_MEDIA', '本章需要网页加载图片。请用 Chrome 打开作品简介中的阅读链接。' + url);
+      }
+      return {kind: 'manga', pages};
     }
   };
 }

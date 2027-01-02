@@ -33,17 +33,11 @@ await cover.body.cancel();
 console.log('搜索、详情与封面通过', detail.title, detail.update);
 const chapters = await run('chapters', {itemId, page: 1});
 const chapterId = chapters.items[0].id;
-let url;
-try {
-  await plugin.read({itemId, chapterId});
-} catch (error) {
-  if (error.code !== 'ACCESS_DENIED') throw error;
-  url = error.verifyUrl;
-}
-assert.match(url, /^https:\/\/www\.mangacopy\.com\/comic\/qihun\/chapter\/[\w-]+$/);
+const url = detail.url + '/chapter/' + chapterId.split(':')[1];
+assert.ok(detail.description.includes(url), '简介应有浏览器阅读网址');
 const page = await fetch(url, options());
 assert.equal(page.status, 200);
 const heading = (await page.text()).match(/<h4 class="header">([^<]+)<\/h4>/)?.[1];
 assert.match(heading, /^棋魂\/.+/);
 console.log('原站网页入口通过', heading, url);
-console.log('检查范围为目录与网页入口，不含 Orbis 原生翻页或图片加载。');
+console.log('此项仅验证目录和网页链接。原生阅读请运行 npm run smoke:manga。');
