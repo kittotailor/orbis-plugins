@@ -64,6 +64,22 @@ test('拷贝漫画 · 浏览筛选、翻页与封面域名限制', async () => {
   await assert.rejects(run('latest', {page: 0}), {code: 'BAD_INPUT'});
 });
 
+test('拷贝漫画 · Android 默认请求会跳转到没有列表和详情的移动网页', async () => {
+  const mobile = {status: 200, url: 'https://www.mangacopy.com/h5', body: '<div id=app></div><script src="/copyh5/app.js"></script>'};
+  const run = await make('mangacopy', async ({url, headers}) => {
+    const ua = new Headers(headers).get('user-agent') || 'Android Mobile';
+    if (/Android|Mobile/i.test(ua)) return mobile;
+    if (url.endsWith('/comic/sample')) return {status: 200, body: '<h6>示例</h6>'};
+    const rows = JSON.stringify([{path_word: 'sample', name: '示例', cover: '', author: []}]);
+    return {status: 200, body: '<div class="exemptComic-box" total="1" list="' + rows.replaceAll('"', '&quot;') + '"></div>'};
+  });
+  const {items} = await run('latest', {page: 1});
+  assert.equal(items[0].id, 'sample');
+  assert.equal((await run('detail', {itemId: items[0].id})).title, '示例');
+  const redirected = await make('mangacopy', async () => mobile);
+  await assert.rejects(redirected('latest', {page: 1}), /移动网页版/);
+});
+
 test('拷贝漫画 · 搜索编码、去重和异常响应', async () => {
   const row = {path_word: 'test', name: 'A &amp; B', cover: 'https://st.mangafunb.fun/t/test/cover/1.jpg'};
   const run = await make('mangacopy', async ({url}) => {

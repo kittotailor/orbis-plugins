@@ -12,7 +12,13 @@ export default function createPlugin(host) {
       throw host.error('BAD_INPUT', '页码无效。');
   }
   async function get(url) {
-    const {status, body} = await host.request({method: 'GET', url});
+    // Android browser defaults redirect these HTML pages to a JS-only /h5 shell.
+    const headers = url.startsWith(base + '/api/') ? {} :
+      {'User-Agent': 'Orbis-Connector-Host/0.1 (Desktop; MangaCopy)'};
+    const {status, body, url: finalUrl} = await host.request({method: 'GET', url, headers});
+    if (status === 200 && (finalUrl?.startsWith(base + '/h5') ||
+        (/<div\s+id=["']?app["']?\s*>\s*<\/div>/i.test(body) && body.includes('/copyh5/'))))
+      throw bad('原站返回了移动网页版，缺少可解析的漫画目录。');
     if (status === 404) throw host.error('NOT_FOUND', '原站找不到该作品。');
     if (status === 429) throw host.error('RATE_LIMITED', '原站限制访问频率，请稍后重试。');
     if ([401, 403, 210].includes(status)) throw host.error('ACCESS_DENIED', '原站暂未开放访问。');

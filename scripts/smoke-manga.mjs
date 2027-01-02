@@ -7,9 +7,13 @@ import {validateManifest, validateMethods, validateResult} from '../sdk/validate
 
 const manifest = validateManifest(JSON.parse(await readFile('plugins/mangacopy/manifest.json', 'utf8')));
 const options = () => ({redirect: 'error', signal: AbortSignal.timeout(30000)});
-const host = createTestHost({manifest, request: async ({url}) => {
-  const response = await fetch(url, options());
-  return {status: response.status, body: await response.text()};
+// Simulate a tablet host. An unmodified Node fetch hides the mobile redirect.
+const runtime = {platform: 'android', userAgent: 'Mozilla/5.0 (Linux; Android 14; Tablet) AppleWebKit/537.36 Chrome/132.0.0.0 Safari/537.36'};
+const host = createTestHost({manifest, runtime, request: async ({url, headers}) => {
+  const outgoing = new Headers(headers);
+  if (!outgoing.has('user-agent')) outgoing.set('user-agent', runtime.userAgent);
+  const response = await fetch(url, {...options(), headers: outgoing});
+  return {status: response.status, url: response.url, body: await response.text()};
 }});
 const plugin = validateMethods(createPlugin(host), manifest);
 async function run(method, input) {

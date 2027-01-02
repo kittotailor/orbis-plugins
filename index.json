@@ -34,7 +34,7 @@
       "id": "local.kitto.mangacopy",
       "name": "拷贝漫画 · 原站阅读",
       "mediaType": "manga",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "apiVersion": "0.1",
       "author": "Kitto",
       "description": "MangaCopy 非官方目录。浏览最新或热门漫画，按连载状态筛选，可搜索作品、查看封面和简介。目录只列原站公开的阅读入口，正文需在原站网页阅读，不支持 Orbis 原生翻页。",
@@ -53,11 +53,11 @@
       },
       "download": {
         "url": "dist/local.kitto.mangacopy.zip",
-        "sha256": "e049f92f7bae2decefaf28473e6ae10819b69966545f2934d0b10bae83ba5f45",
-        "size": 8320
+        "sha256": "c8b642eff0d8f9d8b36beb7e932d969ea199e3d114684e1786032a6cea5ffda5",
+        "size": 8800
       },
-      "updatedAt": "2027-01-02T11:58:36.529Z"
+      "updatedAt": "2027-01-02T12:19:49.566Z"
     }
   ],
-  "updatedAt": "2027-01-02T11:58:36.529Z"
+  "updatedAt": "2027-01-02T12:19:49.566Z"
 }

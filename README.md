@@ -25,6 +25,8 @@ https://raw.githubusercontent.com/kittotailor/orbis-plugins/main/index.json
 
 ### 在原站阅读漫画
 
+如 1.0.0 在来源检测时提示「找不到原站的发现列表」，请刷新订阅并更新到 1.0.1 或更高版本，再复测来源。新版修复了移动设备上发现页和详情页跳转导致的解析错误，无需增加域名权限。
+
 漫画详情中列有作品网址，例如 [棋魂](https://www.mangacopy.com/comic/qihun)。在浏览器打开网址可选章阅读。插件目录仅列出作品页公开的阅读入口，不包含完整章节表。点开入口时，Orbis 原生阅读器会收到 `ACCESS_DENIED` 和原站章节地址。如果客户端没有显示可打开的链接，请使用简介里的作品网址。插件不支持在 Orbis 内直接翻页、离线下载或同步原站进度。
 
 青空文庫访问 `www.aozora.gr.jp`。拷贝漫画访问 `www.mangacopy.com`，封面使用 `*.mangafunb.fun` 下的分区图床。插件不要求账号、Cookie 或 API 密钥。仓库只存放代码、书目、测试和安装包，不存放作品正文或漫画图片。

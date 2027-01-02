@@ -1,7 +1,7 @@
 {
   "id": "local.kitto.mangacopy",
   "name": "拷贝漫画 · 原站阅读",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": "0.1",
   "mediaType": "manga",
   "entry": "index.js",
