@@ -49,26 +49,57 @@ test('青空 · 字节解码、原注复读、署名和错误处理',async()=>{
  const bad=await make('aozora',async()=>({status:200,body:'<html>bad</html>'}));
  await assert.rejects(bad('chapters',{itemId}),{code:'PARSE_ERROR'});
 });
-test('日语听力 · 目录分页、稳定 ID、公开音源白名单与节目选择',async()=>{
- let requests=0;
- const one=(id,url)=>'<item><guid>g'+id+'</guid><title>#'+id+' abc &amp; xyz</title><enclosure url="'+url+'"/></item>';
- const xml='<rss>'+Array.from({length:201},(_,i)=>one(i+1,'http://media.blubrry.com/nihongo_con_teppei/nihongoconteppei.com/wp-content/uploads/test'+i+'.mp3')).join('')+one(2,'https://nihongoconteppei.com/wp-content/uploads/other.mp3')+one(202,'https://example.org/a.mp3')+'</rss>';
- const run=await make('listen',async()=>{requests++;return {status:200,body:xml};});
- await run('filters');
- const all=await run('search',{query:'日语',page:1});
- assert.equal(all.items.length,7);assert.equal(all.nextPage,null);
- const itemId='t.all';
- await run('detail',{itemId});
- const first=await run('chapters',{itemId,page:1});
- assert.equal(first.nextPage,2);
- const last=await run('chapters',{itemId,page:2});
- assert.equal(last.items.length,1);assert.equal(last.nextPage,null);
- const res=await run('resolve',{itemId,chapterId:first.items[0].id});
- assert.match(res.sources[0].url,/^https:\/\/media\.blubrry\.com\//);
- assert.equal((await run('chapters',{itemId:'t.start'})).items.length,12);
- await assert.rejects(run('resolve',{itemId,chapterId:'s.all:x'}),{code:'NOT_FOUND'});
- await assert.rejects(run('detail',{itemId:'fake'}),{code:'NOT_FOUND'});
- assert.equal(requests,1);
- const bad=await make('listen',async()=>({status:200,body:'<item><guid>1</guid></item>'}));
- await assert.rejects(bad('chapters',{itemId:'s.all'}),{code:'PARSE_ERROR'});
+
+test('拷贝漫画 · 浏览筛选、翻页与封面域名限制', async () => {
+  const run = await make('mangacopy', async ({url}) => {
+    assert.equal(url, 'https://www.mangacopy.com/comics?ordering=-popular&status=1&offset=50&limit=50');
+    const data = "[{'path_word': 'abc', 'name': '漫画', 'cover': 'https://example.org/cover/test.png', 'author': [{'name': '甲'}]}]";
+    return {status: 200, body: '<div class="row exemptComic-box" total="105" list="' + data.replaceAll("'", '&#x27;') + '"></div>'};
+  });
+  await run('filters');
+  const result = await run('latest', {page: 2, filter: {sort: ['hot'], state: 'done'}});
+  assert.equal(result.nextPage, 3);
+  assert.equal(result.items[0].cover, undefined);
+  assert.deepEqual(result.items[0].authors, ['甲']);
+  await assert.rejects(run('latest', {page: 0}), {code: 'BAD_INPUT'});
+});
+
+test('拷贝漫画 · 搜索编码、去重和异常响应', async () => {
+  const row = {path_word: 'test', name: 'A &amp; B', cover: 'https://st.mangafunb.fun/t/test/cover/1.jpg'};
+  const run = await make('mangacopy', async ({url}) => {
+    assert.ok(url.endsWith('?offset=12&platform=2&limit=12&q=A%20%26%20B&q_type='));
+    return {status: 200, body: JSON.stringify({code: 200, results: {list: [row, row], total: 14}})};
+  });
+  const result = await run('search', {query: 'A & B', page: 2});
+  assert.equal(result.nextPage, null);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].title, 'A & B');
+  assert.equal(result.items[0].cover.url, row.cover);
+  for (const [status, code] of [[429,'RATE_LIMITED'], [404,'NOT_FOUND'], [403,'ACCESS_DENIED'], [200,'PARSE_ERROR']]) {
+    const unavailable = await make('mangacopy', async () => ({status, body: '<html></html>'}));
+    await assert.rejects(unavailable('search', {query: 'test'}), {code});
+  }
+});
+
+test('拷贝漫画 · 作品链接、更新日期、原站阅读入口与作品隔离', async () => {
+  const url = 'https://www.mangacopy.com/comic/test';
+  let count = 0;
+  const run = await make('mangacopy', async request => {
+    assert.equal(request.url, url);
+    count++;
+    return {status: 200, body: '<h6>示例</h6><span>最後更新：</span><span>2026-01-01</span>' +
+      '<a href="/comic/other/chapter/foo">无关</a><a href="/comic/test/chapter/id-1">開始閱讀</a>'};
+  });
+  const itemId = 'test';
+  assert.equal((await run('search', {query: url})).items[0].id, itemId);
+  assert.equal((await run('detail', {itemId})).url, url);
+  assert.equal((await run('checkUpdate', {itemId})).update, '2026-01-01');
+  const chapters = await run('chapters', {itemId});
+  assert.equal(chapters.items.length, 1);
+  assert.equal(chapters.items[0].id, 'test:id-1');
+  await assert.rejects(run('read', {itemId, chapterId: 'test:id-1'}),
+    {code: 'ACCESS_DENIED', verifyUrl: url + '/chapter/id-1'});
+  await assert.rejects(run('read', {itemId, chapterId: 'other:foo'}), {code: 'NOT_FOUND'});
+  await assert.rejects(run('detail', {itemId: '../abc'}), {code: 'BAD_INPUT'});
+  assert.equal(count, 1);
 });

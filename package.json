@@ -9,7 +9,7 @@
     "validate": "node market/validate-index.mjs index.json --verify-dist",
     "test": "node --test test/japanese.test.mjs test/release.test.mjs && node market/validate-index.mjs index.json --verify-dist",
     "smoke:books": "node scripts/smoke.mjs plugins/aozora --query=4719 --timeout=30000",
-    "smoke:audio": "node scripts/smoke.mjs plugins/listen --query=开口第一周 --timeout=30000",
+    "smoke:manga": "node scripts/smoke-manga.mjs",
     "verify:remote": "node scripts/verify-remote.mjs"
   }
 }

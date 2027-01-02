@@ -1,0 +1,27 @@
+{
+  "id": "local.kitto.mangacopy",
+  "name": "拷贝漫画 · 原站阅读",
+  "version": "1.0.0",
+  "apiVersion": "0.1",
+  "mediaType": "manga",
+  "entry": "index.js",
+  "languages": [
+    "zh-CN",
+    "zh-TW"
+  ],
+  "author": "Kitto",
+  "license": "UNLICENSED",
+  "description": "MangaCopy 非官方目录。浏览最新或热门漫画，按连载状态筛选，可搜索作品、查看封面和简介。目录只列原站公开的阅读入口，正文需在原站网页阅读，不支持 Orbis 原生翻页。",
+  "features": [
+    "browse",
+    "filters"
+  ],
+  "permissions": {
+    "network": {
+      "origins": [
+        "https://www.mangacopy.com",
+        "https://*.mangafunb.fun"
+      ]
+    }
+  }
+}
